@@ -1,0 +1,1356 @@
+{% extends "base.html" %}
+
+{% block title %}👑 Админ-панель | Giveaway Bot{% endblock %}
+
+{% block extra_style %}
+<style>
+:root {
+    --primary: #667eea;
+    --primary-dark: #5a67d8;
+    --secondary: #764ba2;
+    --success: #48bb78;
+    --danger: #f56565;
+    --warning: #ed8936;
+    --info: #4299e1;
+    --bg: #f7fafc;
+    --card-bg: #ffffff;
+    --text: #2d3748;
+    --text-muted: #718096;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.03);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --radius: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding-bottom: 80px;
+}
+
+/* Login Screen */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-card {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.login-header { text-align: center; margin-bottom: 32px; }
+.login-icon { font-size: 64px; margin-bottom: 16px; }
+.login-title { font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+.login-subtitle { color: var(--text-muted); font-size: 14px; }
+
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.form-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 16px;
+    transition: all 0.3s;
+    background: var(--bg);
+}
+.form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(102,126,234,0.1); }
+
+.btn {
+    width: 100%;
+    padding: 16px 24px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; box-shadow: 0 4px 15px rgba(102,126,234,0.4); }
+.btn-success { background: linear-gradient(135deg, #48bb78, #38a169); color: white; }
+.btn-danger { background: linear-gradient(135deg, #f56565, #e53e3e); color: white; }
+.btn-secondary { background: var(--bg); color: var(--text); border: 2px solid var(--border); }
+.btn-warning { background: linear-gradient(135deg, #ed8936, #dd6b20); color: white; }
+.btn-info { background: linear-gradient(135deg, #4299e1, #3182ce); color: white; }
+.btn-sm { padding: 10px 16px; font-size: 14px; width: auto; }
+.btn-icon { padding: 12px; width: 44px; height: 44px; border-radius: 12px; }
+
+/* Dashboard */
+.dashboard { display: none; }
+.dashboard.active { display: block; }
+
+.navbar {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+}
+
+.nav-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+.nav-brand { font-size: 20px; font-weight: 800; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-actions { display: flex; gap: 12px; }
+
+.main-content { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+/* Stats Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+}
+.stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.stat-icon { font-size: 32px; margin-bottom: 12px; }
+.stat-value { font-size: 32px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.stat-label { font-size: 14px; color: var(--text-muted); }
+
+/* Toolbar */
+.toolbar {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.toolbar-group { display: flex; gap: 8px; align-items: center; }
+.toolbar select, .toolbar input[type="search"] {
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    background: var(--bg);
+}
+
+/* Giveaway Cards */
+.giveaways-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+}
+
+.giveaway-card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+    cursor: pointer;
+}
+.giveaway-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+.giveaway-header {
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    position: relative;
+}
+
+.giveaway-status {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.status-active { background: rgba(72,187,120,0.3); }
+.status-draft { background: rgba(237,137,54,0.3); }
+.status-completed { background: rgba(245,101,101,0.3); }
+
+.giveaway-icon { font-size: 48px; margin-bottom: 12px; }
+.giveaway-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.giveaway-channel { font-size: 13px; opacity: 0.9; }
+
+.giveaway-body { padding: 20px; }
+.giveaway-description { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+
+.giveaway-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+.gw-stat { text-align: center; }
+.gw-stat-value { font-size: 20px; font-weight: 700; color: var(--primary); }
+.gw-stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.giveaway-footer {
+    padding: 16px 20px;
+    background: var(--bg);
+    display: flex;
+    gap: 8px;
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+}
+.modal-overlay.active { opacity: 1; visibility: visible; }
+
+.modal {
+    background: white;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.9) translateY(20px);
+    transition: all 0.3s;
+}
+.modal-overlay.active .modal { transform: scale(1) translateY(0); }
+
+.modal-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-title { font-size: 22px; font-weight: 800; }
+.modal-close {
+    width: 40px; height: 40px;
+    border: none;
+    background: var(--bg);
+    border-radius: 12px;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.modal-close:hover { background: var(--danger); color: white; }
+
+.modal-body { padding: 24px; }
+.modal-footer {
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+/* Participant List */
+.participant-list { max-height: 400px; overflow-y: auto; }
+.participant-item {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.participant-item:hover { background: rgba(102,126,234,0.1); }
+.participant-item.selected { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+.participant-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    margin-right: 16px;
+    flex-shrink: 0;
+}
+.participant-info { flex: 1; }
+.participant-name { font-weight: 700; margin-bottom: 4px; }
+.participant-meta { font-size: 13px; opacity: 0.7; }
+.participant-select {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 12px;
+    transition: all 0.3s;
+}
+.participant-item.selected .participant-select { background: white; color: #667eea; border-color: white; }
+
+/* Quick Actions FAB */
+.fab-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-end;
+    z-index: 99;
+}
+.fab {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: none;
+    box-shadow: var(--shadow-lg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: all 0.3s;
+}
+.fab:hover { transform: scale(1.1); }
+.fab-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+.fab-label {
+    background: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    margin-right: 12px;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.empty-icon { font-size: 80px; margin-bottom: 24px; opacity: 0.5; }
+.empty-title { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+.empty-text { color: var(--text-muted); margin-bottom: 24px; }
+
+/* Toast Notifications */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.toast {
+    background: white;
+    padding: 16px 24px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn 0.3s ease;
+    min-width: 300px;
+}
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.toast.success { border-left: 4px solid var(--success); }
+.toast.error { border-left: 4px solid var(--danger); }
+.toast.warning { border-left: 4px solid var(--warning); }
+
+/* Checkbox & Toggle */
+.checkbox-wrapper { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--bg); border-radius: 12px; cursor: pointer; }
+.checkbox-wrapper input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+.checkbox-wrapper label { flex: 1; cursor: pointer; font-weight: 600; }
+
+/* Search Highlight */
+.search-highlight { background: rgba(237,137,54,0.2); padding: 2px 4px; border-radius: 4px; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .giveaways-grid { grid-template-columns: 1fr; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .toolbar-group { justify-content: space-between; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Login Screen -->
+<div class="login-container" id="login-screen">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-icon">👑</div>
+            <h1 class="login-title">Админ-панель</h1>
+            <p class="login-subtitle">Управление розыгрышами Giveaway Bot</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">📧 Логин</label>
+            <input type="text" id="admin-username" class="form-input" placeholder="admin" value="admin">
+        </div>
+        <div class="form-group">
+            <label class="form-label">🔒 Пароль</label>
+            <input type="password" id="admin-password" class="form-input" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="login()">
+            <span>🚀</span> Войти в панель
+        </button>
+        <p id="login-error" style="color: var(--danger); text-align: center; margin-top: 16px; display: none;"></p>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="nav-content">
+            <div class="nav-brand">🎁 Giveaway Admin</div>
+            <div class="nav-actions">
+                <a href="/server" class="btn btn-secondary btn-sm">⚙️ Сервер</a>
+                <button class="btn btn-danger btn-sm" onclick="logout()">🚪 Выход</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-label">Всего розыгрышей</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="stat-active">0</div>
+                <div class="stat-label">Активные</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <div class="stat-value" id="stat-draft">0</div>
+                <div class="stat-label">Черновики</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-value" id="stat-completed">0</div>
+                <div class="stat-label">Завершённые</div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1;">
+                <input type="search" id="search-input" placeholder="🔍 Поиск розыгрыша..." style="flex: 1; min-width: 200px;" oninput="filterGiveaways()">
+            </div>
+            <div class="toolbar-group">
+                <select id="channel-filter" onchange="filterGiveaways()">
+                    <option value="">📢 Все каналы</option>
+                </select>
+                <select id="status-filter" onchange="filterGiveaways()">
+                    <option value="all">Все статусы</option>
+                    <option value="active">Активные</option>
+                    <option value="draft">Черновики</option>
+                    <option value="completed">Завершённые</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Giveaways Grid -->
+        <div id="giveaways-container">
+            <div class="giveaways-grid" id="giveaways-grid"></div>
+        </div>
+    </div>
+
+    <!-- FAB -->
+    <div class="fab-container">
+        <button class="fab fab-primary" onclick="showCreateModal()" title="Создать розыгрыш">➕</button>
+    </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal-overlay" id="giveaway-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modal-title">➕ Новый розыгрыш</h3>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">📝 Название *</label>
+                <input type="text" id="gw-title" class="form-input" placeholder="🎁 Мега розыгрыш iPhone 15">
+            </div>
+            <div class="form-group">
+                <label class="form-label">🖼️ URL изображения</label>
+                <input type="text" id="gw-image" class="form-input" placeholder="https://i.imgur.com/xxx.jpg или ссылка на картинку">
+                <small style="color: var(--text-muted);">Картинка будет показана в розыгрыше</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">📄 Описание</label>
+                <textarea id="gw-description" class="form-input" rows="3" placeholder="Расскажите о условиях розыгрыша..."></textarea>
+                <small style="color: var(--text-muted);">Можно вставить ссылку на пост: https://t.me/channel/123</small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">📝 Текст для публикации в канале</label>
+                <textarea id="gw-post-text" class="form-input" rows="6" placeholder="🎉1000 подписчиков - запускаем розыгрыш!&#10;5 победителей получат по 1000 ₽ на карту 💸💸💸&#10;&#10;Условия участия:&#10;1️⃣быть подписанным на канал «Название»&#10;2️⃣ сделать тестовую генерацию в боте&#10;3️⃣ нажать Участвую! ниже&#10;&#10;➡️ Итоги - через 7 дней в 20:00 по МСК"></textarea>
+                <small style="color: var(--text-muted);">Оставьте пустым для использования шаблона. Поддерживается HTML: <b>жирный</b>, <i>курсив</i>, <a href='ссылка'>текст</a></small>
+            </div>
+            <div class="form-group">
+                <label class="form-label">🎁 Призы (через запятую)</label>
+                <input type="text" id="gw-prizes" class="form-input" placeholder="iPhone 15 Pro, AirPods Max, Apple Watch">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">👥 Победителей</label>
+                    <input type="number" id="gw-winners" class="form-input" value="1" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">⏰ Дата окончания</label>
+                    <input type="datetime-local" id="gw-ends-at" class="form-input">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">📢 Канал публикации</label>
+                <input type="text" id="gw-channel" class="form-input" placeholder="@your_channel">
+                <small style="color: var(--text-muted);">Розыгрыш будет отправлен в этот канал</small>
+            </div>
+            <div class="checkbox-wrapper">
+                <input type="checkbox" id="gw-require-sub">
+                <label for="gw-require-sub">📋 Требуется подписка на канал</label>
+            </div>
+            <div id="subscription-channel-group" style="margin-top: 12px; display: none;">
+                <input type="text" id="gw-sub-channel" class="form-input" placeholder="@channel_for_subscribe">
+            </div>
+            <div class="checkbox-wrapper" style="margin-top: 12px;">
+                <input type="checkbox" id="gw-is-active" checked>
+                <label for="gw-is-active">✅ Опубликовать сразу (активен)</label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal()">❌ Отмена</button>
+            <button class="btn btn-primary" onclick="saveGiveaway()">💾 Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Participants Modal -->
+<div class="modal-overlay" id="participants-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">🎲 Выбор победителей</h3>
+            <button class="modal-close" onclick="closeParticipantsModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="checkbox-wrapper" style="margin-bottom: 16px;">
+                <span style="font-weight: 700;">Количество победителей:</span>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="btn btn-secondary btn-sm" onclick="adjustWinners(-1)">➖</button>
+                    <span id="winners-count" style="font-size: 24px; font-weight: 800; min-width: 40px; text-align: center;">1</span>
+                    <button class="btn btn-secondary btn-sm" onclick="adjustWinners(1)">➕</button>
+                </div>
+            </div>
+
+            <div class="toolbar" style="margin-bottom: 16px;">
+                <button class="btn btn-info btn-sm" onclick="showParticipantsList()">📋 Список участников</button>
+                <button class="btn btn-success btn-sm" onclick="autoSelectWinners()">🎲 Автовыбор</button>
+            </div>
+
+            <div id="participants-list" class="participant-list"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeParticipantsModal()">❌ Отмена</button>
+            <button class="btn btn-primary" id="select-winners-btn" onclick="manualSelectWinners()">✅ Выбрать <span id="selected-count">(0)</span></button>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal-overlay" id="results-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">🏆 Результаты розыгрыша</h3>
+            <button class="modal-close" onclick="closeResultsModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <div id="results-content"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeResultsModal()">❌ Закрыть</button>
+            <button class="btn btn-warning" onclick="resetGiveaway()">🔄 Сбросить результаты</button>
+        </div>
+    </div>
+</div>
+
+<!-- Participants View Modal -->
+<div class="modal-overlay" id="participants-view-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">👥 Участники розыгрыша</h3>
+            <button class="modal-close" onclick="document.getElementById('participants-view-modal').classList.remove('active')">×</button>
+        </div>
+        <div class="modal-body">
+            <div id="participants-view-list" class="participant-list"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="document.getElementById('participants-view-modal').classList.remove('active')">✅ Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// State
+let isLoggedIn = false;
+let allGiveaways = [];
+let filteredGiveaways = [];
+let currentGiveaway = null;
+let selectedParticipants = new Set();
+let winnersCount = 1;
+let channels = new Set();
+
+const ADMIN_ID = {{ admin_ids[0] if admin_ids else 0 }};
+
+// Toast notifications
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    const icons = { success: '✅', error: '❌', warning: '⚠️' };
+    toast.innerHTML = `<span>${icons[type]}</span><span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// Login
+async function login() {
+    const username = document.getElementById('admin-username').value;
+    const password = document.getElementById('admin-password').value;
+
+    try {
+        const response = await fetch('/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ username, password })
+        });
+        
+        // Проверяем что ответ JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Сервер вернул HTML. Очистите кэш: Ctrl+Shift+Delete');
+        }
+        
+        const result = await response.json();
+
+        if (result.success) {
+            isLoggedIn = true;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            loadGiveaways();
+            showToast('Добро пожаловать! 🎉');
+        } else {
+            showError('login-error', result.error || 'Неверный логин или пароль');
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        showError('login-error', 'Ошибка: ' + error.message + '. Попробуйте Ctrl+F5');
+    }
+}
+
+function showError(elementId, message) {
+    const el = document.getElementById(elementId);
+    el.textContent = message;
+    el.style.display = 'block';
+}
+
+function logout() {
+    fetch('/admin/login', { method: 'DELETE', credentials: 'same-origin' });
+    location.reload();
+}
+
+// Load giveaways
+async function loadGiveaways() {
+    try {
+        const response = await fetch('/api/admin/giveaways', { credentials: 'same-origin' });
+        
+        // Проверяем что ответ JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            console.error('Server returned HTML instead of JSON');
+            showToast('Ошибка: сервер вернул HTML. Очистите кэш (Ctrl+Shift+Delete)', 'error');
+            return;
+        }
+        
+        if (response.status === 401) {
+            console.log('Unauthorized - redirect to login');
+            document.getElementById('login-screen').style.display = 'block';
+            document.getElementById('dashboard').classList.remove('active');
+            showToast('Сессия истекла. Войдите снова', 'warning');
+            return;
+        }
+        
+        const giveaways = await response.json();
+        allGiveaways = giveaways;
+        channels.clear();
+        allGiveaways.forEach(gw => { if (gw.channel_username) channels.add(gw.channel_username); });
+        
+        // Update channel filter
+        const channelSelect = document.getElementById('channel-filter');
+        channelSelect.innerHTML = '<option value="">📢 Все каналы</option>' + 
+            Array.from(channels).map(ch => `<option value="${ch}">${ch}</option>`).join('');
+        
+        // Update stats
+        updateStats();
+        
+        // Filter and render
+        filterGiveaways();
+    } catch (error) {
+        console.error('Error loading giveaways:', error);
+        showToast('Ошибка загрузки: ' + error.message, 'error');
+    }
+}
+
+function updateStats() {
+    const total = allGiveaways.length;
+    const active = allGiveaways.filter(g => g.is_active && !g.is_completed).length;
+    const draft = allGiveaways.filter(g => !g.is_active && !g.is_completed).length;
+    const completed = allGiveaways.filter(g => g.is_completed).length;
+    
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-active').textContent = active;
+    document.getElementById('stat-draft').textContent = draft;
+    document.getElementById('stat-completed').textContent = completed;
+}
+
+function filterGiveaways() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const channel = document.getElementById('channel-filter').value;
+    const status = document.getElementById('status-filter').value;
+    
+    filteredGiveaways = allGiveaways.filter(gw => {
+        const matchSearch = !search || gw.title.toLowerCase().includes(search);
+        const matchChannel = !channel || gw.channel_username === channel;
+        
+        let matchStatus = true;
+        if (status === 'active') matchStatus = gw.is_active && !gw.is_completed;
+        else if (status === 'draft') matchStatus = !gw.is_active && !gw.is_completed;
+        else if (status === 'completed') matchStatus = gw.is_completed;
+        
+        return matchSearch && matchChannel && matchStatus;
+    });
+    
+    renderGiveaways();
+}
+
+function renderGiveaways() {
+    const grid = document.getElementById('giveaways-grid');
+    
+    if (filteredGiveaways.length === 0) {
+        grid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <div class="empty-icon">📭</div>
+                <h3 class="empty-title">Ничего не найдено</h3>
+                <p class="empty-text">Попробуйте изменить параметры поиска или создайте новый розыгрыш</p>
+                <button class="btn btn-primary" onclick="showCreateModal()" style="width: auto;">➕ Создать розыгрыш</button>
+            </div>
+        `;
+        return;
+    }
+    
+    grid.innerHTML = filteredGiveaways.map(gw => {
+        const status = gw.is_completed ? 'Завершён' : (gw.is_active ? 'Активен' : 'Черновик');
+        const statusClass = gw.is_completed ? 'status-completed' : (gw.is_active ? 'status-active' : 'status-draft');
+        const participants = gw.participants_count || 0;
+        const hasImage = gw.image_url && (gw.image_url.startsWith('http') || gw.image_url.startsWith('https'));
+        const isDraft = !gw.is_active && !gw.is_completed;
+        
+        return `
+            <div class="giveaway-card" onclick="openGiveaway(${gw.id})">
+                ${hasImage ? `<div style="height: 150px; background: url('${gw.image_url}') center/cover; position: relative;"><span class="giveaway-status ${statusClass}">${status}</span></div>` : `<div class="giveaway-header"><span class="giveaway-status ${statusClass}">${status}</span><div class="giveaway-icon">🎁</div></div>`}
+                <div class="giveaway-body">
+                    <div style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">${escapeHtml(gw.title)}</div>
+                    ${gw.channel_username ? `<div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">📢 ${gw.channel_username}</div>` : ''}
+                    ${gw.description ? `<div style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4;">${escapeHtml(gw.description.slice(0, 100))}${gw.description.length > 100 ? '...' : ''}</div>` : ''}
+                    <div class="giveaway-stats">
+                        <div class="gw-stat">
+                            <div class="gw-stat-value">👥 ${participants}</div>
+                            <div class="gw-stat-label">Участников</div>
+                        </div>
+                        <div class="gw-stat">
+                            <div class="gw-stat-value">🏆 ${gw.winners_count || 1}</div>
+                            <div class="gw-stat-label">Победителей</div>
+                        </div>
+                        <div class="gw-stat">
+                            <div class="gw-stat-value">📅</div>
+                            <div class="gw-stat-label">${formatDate(gw.ends_at)}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="giveaway-footer" onclick="event.stopPropagation()">
+                    ${isDraft ? `<button class="btn btn-success btn-sm" style="flex: 1;" onclick="quickPublish(${gw.id}, this)">📢 Опубликовать</button>` : ''}
+                    <button class="btn btn-info btn-sm" style="flex: ${isDraft ? '1' : '1'};" onclick="openGiveaway(${gw.id})">👁️ Просмотр</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Open giveaway actions
+async function openGiveaway(id) {
+    try {
+        const response = await fetch(`/api/admin/giveaway/${id}`, { credentials: 'same-origin' });
+        currentGiveaway = await response.json();
+        
+        const actions = [];
+        
+        // Всегда показываем редактирование
+        actions.push({ id: 'edit', icon: '✏️', text: 'Редактировать', class: 'btn-info' });
+        actions.push({ id: 'participants', icon: '👥', text: `Участники (${currentGiveaway.participants?.length || 0})`, class: 'btn-secondary' });
+        
+        // Кнопка публикации/снятия
+        const publishText = currentGiveaway.is_active ? 'Снять с публикации' : 'Опубликовать';
+        const publishClass = currentGiveaway.is_active ? 'btn-warning' : 'btn-success';
+        actions.push({ id: 'publish', icon: '📢', text: publishText, class: publishClass });
+        
+        // Кнопка публикации в канал - ВСЕГДА ЕСТЬ!
+        actions.push({ id: 'publish-channel', icon: '📣', text: '📣 Опубликовать в канал', class: 'btn-info' });
+        
+        if (!currentGiveaway.is_completed) {
+            actions.push({ id: 'winners', icon: '🎲', text: 'Выбрать победителей', class: 'btn-success' });
+        } else if (currentGiveaway.winners?.length > 0) {
+            actions.push({ id: 'results', icon: '🏆', text: 'Результаты', class: 'btn-warning' });
+        }
+        
+        actions.push({ id: 'delete', icon: '🗑️', text: 'Удалить', class: 'btn-danger' });
+        
+        // Show action modal
+        showActionModal(currentGiveaway.title, actions);
+    } catch (error) {
+        showToast('Ошибка: ' + error.message, 'error');
+    }
+}
+
+function showActionModal(title, actions) {
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay active';
+    modal.id = 'action-modal';
+    modal.innerHTML = `
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">${escapeHtml(title)}</h3>
+                <button class="modal-close" onclick="closeActionModal()">×</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+                ${actions.map(a => `
+                    <button class="btn ${a.class}" onclick="handleAction('${a.id}')">
+                        ${a.icon} ${a.text}
+                    </button>
+                `).join('')}
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function closeActionModal() {
+    const modal = document.getElementById('action-modal');
+    if (modal) modal.remove();
+}
+
+async function handleAction(actionId) {
+    closeActionModal();
+    
+    switch(actionId) {
+        case 'edit': editGiveaway(); break;
+        case 'participants': showParticipantsView(); break;
+        case 'winners': showParticipantsModal(); break;
+        case 'results': showResults(); break;
+        case 'delete': deleteGiveaway(); break;
+        case 'publish': togglePublish(); break;
+        case 'publish-channel': publishToChannel(); break;
+    }
+}
+
+// Публикация/снятие
+async function togglePublish() {
+    try {
+        const response = await fetch(`/api/admin/giveaway/${currentGiveaway.id}/toggle-publish`, {
+            method: 'POST',
+            credentials: 'same-origin'
+        });
+        const result = await response.json();
+        if (result.success) {
+            loadGiveaways();
+            showToast(result.is_active ? 'Опубликовано! ✅' : 'Снято с публикации 👋');
+        }
+    } catch (error) {
+        showToast('Ошибка: ' + error.message, 'error');
+    }
+}
+
+// Публикация в канал
+async function publishToChannel() {
+    // Если нет канала - просим ввести
+    if (!currentGiveaway.channel_username) {
+        const channel = prompt('Введите username канала (например @durov):');
+        if (channel) {
+            // Сохраняем канал и публикуем
+            currentGiveaway.channel_username = channel;
+            await doPublishToChannel(channel);
+        }
+    } else {
+        // Канал указан - публикуем (используем confirm вместо Telegram.WebApp.showConfirm)
+        if (confirm(`Опубликовать в канал ${currentGiveaway.channel_username}?`)) {
+            await doPublishToChannel(currentGiveaway.channel_username);
+        }
+    }
+}
+
+async function doPublishToChannel(channel) {
+    try {
+        const response = await fetch(`/api/admin/giveaway/${currentGiveaway.id}/publish-to-channel`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ channel_username: channel })
+        });
+        const result = await response.json();
+        if (result.success) {
+            showToast(`✅ Опубликовано в ${channel}!`);
+        } else {
+            showToast('❌ ' + (result.error || 'Ошибка публикации'), 'error');
+        }
+    } catch (error) {
+        showToast('Ошибка: ' + error.message, 'error');
+    }
+}
+
+// Быстрая публикация (сделать активным)
+async function quickPublish(id, btn) {
+    try {
+        const response = await fetch(`/api/admin/giveaway/${id}/toggle-publish`, {
+            method: 'POST',
+            credentials: 'same-origin'
+        });
+        const result = await response.json();
+        if (result.success) {
+            btn.remove();
+            showToast('✅ Розыгрыш опубликован!');
+            updateStats();
+        }
+    } catch (error) {
+        showToast('Ошибка: ' + error.message, 'error');
+    }
+}
+
+// Edit giveaway
+function editGiveaway() {
+    document.getElementById('modal-title').textContent = '✏️ Редактировать розыгрыш';
+    document.getElementById('gw-title').value = currentGiveaway.title;
+    document.getElementById('gw-description').value = currentGiveaway.description || '';
+    document.getElementById('gw-image').value = currentGiveaway.image_url || '';
+    document.getElementById('gw-post-text').value = currentGiveaway.post_text || '';
+    document.getElementById('gw-prizes').value = (currentGiveaway.prizes || []).join(', ');
+    document.getElementById('gw-winners').value = currentGiveaway.winners_count;
+    document.getElementById('gw-channel').value = currentGiveaway.channel_username || '';
+    document.getElementById('gw-is-active').checked = currentGiveaway.is_active;
+    
+    if (currentGiveaway.ends_at) {
+        const date = new Date(currentGiveaway.ends_at);
+        date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+        document.getElementById('gw-ends-at').value = date.toISOString().slice(0, 16);
+    }
+    
+    document.getElementById('gw-require-sub').checked = currentGiveaway.require_subscription || false;
+    document.getElementById('gw-sub-channel').value = currentGiveaway.subscription_channel || '';
+    document.getElementById('subscription-channel-group').style.display = currentGiveaway.require_subscription ? 'block' : 'none';
+    
+    document.getElementById('giveaway-modal').classList.add('active');
+}
+
+// Save giveaway
+async function saveGiveaway() {
+    const data = {
+        title: document.getElementById('gw-title').value.trim(),
+        description: document.getElementById('gw-description').value.trim(),
+        image_url: document.getElementById('gw-image').value.trim(),
+        post_text: document.getElementById('gw-post-text').value.trim(),
+        prizes: document.getElementById('gw-prizes').value.split(',').map(s => s.trim()).filter(Boolean),
+        winners_count: parseInt(document.getElementById('gw-winners').value) || 1,
+        ends_at: document.getElementById('gw-ends-at').value,
+        channel_username: document.getElementById('gw-channel').value.trim(),
+        is_active: document.getElementById('gw-is-active').checked,
+        is_completed: currentGiveaway ? currentGiveaway.is_completed : false,
+        require_subscription: document.getElementById('gw-require-sub').checked,
+        subscription_channel: document.getElementById('gw-sub-channel').value.trim()
+    };
+
+    if (!data.title) {
+        showToast('Введите название розыгрыша', 'warning');
+        return;
+    }
+
+    try {
+        const isEdit = currentGiveaway && currentGiveaway.id;
+        const url = isEdit ? `/api/admin/giveaway/${currentGiveaway.id}` : '/api/admin/giveaways';
+        const method = isEdit ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+
+        if (result.success) {
+            closeModal();
+            loadGiveaways();
+            showToast(isEdit ? 'Розыгрыш обновлён! ✅' : 'Розыгрыш создан! 🎉');
+        } else {
+            showToast(result.error || 'Ошибка сохранения', 'error');
+        }
+    } catch (error) {
+        showToast('Ошибка: ' + error.message, 'error');
+    }
+}
+
+// Delete giveaway
+function deleteGiveaway() {
+    Telegram.WebApp.showConfirm('Вы уверены, что хотите удалить этот розыгрыш?', async (confirmed) => {
+        if (confirmed) {
+            try {
+                await fetch(`/api/admin/giveaway/${currentGiveaway.id}`, {
+                    method: 'DELETE',
+                    credentials: 'same-origin'
+                });
+                loadGiveaways();
+                showToast('Розыгрыш удалён! 🗑️');
+            } catch (error) {
+                showToast('Ошибка: ' + error.message, 'error');
+            }
+        }
+    });
+}
+
+// Create modal
+function showCreateModal() {
+    currentGiveaway = null;
+    document.getElementById('modal-title').textContent = '➕ Новый розыгрыш';
+    document.getElementById('gw-title').value = '';
+    document.getElementById('gw-image').value = '';
+    document.getElementById('gw-description').value = '';
+    document.getElementById('gw-post-text').value = '';
+    document.getElementById('gw-prizes').value = '';
+    document.getElementById('gw-winners').value = 1;
+    document.getElementById('gw-channel').value = '';
+    document.getElementById('gw-is-active').checked = true;
+    document.getElementById('gw-require-sub').checked = false;
+    document.getElementById('gw-sub-channel').value = '';
+    document.getElementById('subscription-channel-group').style.display = 'none';
+    
+    const date = new Date();
+    date.setDate(date.getDate() + 7);
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+    document.getElementById('gw-ends-at').value = date.toISOString().slice(0, 16);
+    
+    document.getElementById('giveaway-modal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('giveaway-modal').classList.remove('active');
+}
+
+// Participants
+function showParticipantsModal() {
+    selectedParticipants.clear();
+    winnersCount = currentGiveaway.winners_count || 1;
+    document.getElementById('winners-count').textContent = winnersCount;
+    document.getElementById('selected-count').textContent = '(0)';
+    renderParticipantsList();
+    document.getElementById('participants-modal').classList.add('active');
+}
+
+function renderParticipantsList() {
+    const list = document.getElementById('participants-list');
+    const participants = currentGiveaway.participants || [];
+    
+    if (participants.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="empty-icon">😢</div><p>Нет участников</p></div>';
+        return;
+    }
+    
+    list.innerHTML = participants.map(uid => {
+        const isSelected = selectedParticipants.has(uid);
+        return `
+            <div class="participant-item ${isSelected ? 'selected' : ''}" onclick="toggleParticipant(${uid}, this)">
+                <div class="participant-avatar">${String(uid).slice(-2)}</div>
+                <div class="participant-info">
+                    <div class="participant-name">User ${uid}</div>
+                    <div class="participant-meta">ID: ${uid}</div>
+                </div>
+                <div class="participant-select">${isSelected ? '✓' : ''}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function toggleParticipant(uid, element) {
+    if (selectedParticipants.has(uid)) {
+        selectedParticipants.delete(uid);
+        element.classList.remove('selected');
+        element.querySelector('.participant-select').textContent = '';
+    } else {
+        if (selectedParticipants.size >= winnersCount) {
+            showToast(`Максимум ${winnersCount} победителей`, 'warning');
+            return;
+        }
+        selectedParticipants.add(uid);
+        element.classList.add('selected');
+        element.querySelector('.participant-select').textContent = '✓';
+    }
+    document.getElementById('selected-count').textContent = `(${selectedParticipants.size}/${winnersCount})`;
+}
+
+function adjustWinners(delta) {
+    winnersCount = Math.max(1, Math.min(currentGiveaway.winners_count, winnersCount + delta));
+    document.getElementById('winners-count').textContent = winnersCount;
+    if (selectedParticipants.size > winnersCount) {
+        selectedParticipants = new Set(Array.from(selectedParticipants).slice(0, winnersCount));
+        renderParticipantsList();
+        document.getElementById('selected-count').textContent = `(${selectedParticipants.size}/${winnersCount})`;
+    }
+}
+
+function manualSelectWinners() {
+    if (selectedParticipants.size < winnersCount) {
+        showToast(`Выберите ${winnersCount} победителей`, 'warning');
+        return;
+    }
+    selectWinners('manual', Array.from(selectedParticipants));
+}
+
+function autoSelectWinners() {
+    const participants = currentGiveaway.participants || [];
+    if (participants.length === 0) {
+        showToast('Нет участников', 'warning');
+        return;
+    }
+    
+    const shuffled = [...participants].sort(() => Math.random() - 0.5);
+    const winners = shuffled.slice(0, Math.min(winnersCount, participants.length));
+    selectWinners('auto', winners);
+}
+
+async function selectWinners(type, winnerIds) {
+    try {
+        const response = await fetch(`/api/admin/giveaway/${currentGiveaway.id}/select-winners`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ type, winner_ids: winnerIds, selected_by: ADMIN_ID })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            closeParticipantsModal();
+            loadGiveaways();
+            showToast('Победители выбраны! 🎉');
+        } else {
+            showToast(result.error || 'Ошибка', 'error');
+        }
+    } catch (error) {
+        showToast('Ошибка: ' + error.message, 'error');
+    }
+}
+
+function closeParticipantsModal() {
+    document.getElementById('participants-modal').classList.remove('active');
+}
+
+// View all participants
+async function showParticipantsView() {
+    const list = document.getElementById('participants-view-list');
+    const participants = currentGiveaway.participants || [];
+    
+    if (participants.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="empty-icon">😢</div><p>Нет участников</p></div>';
+    } else {
+        list.innerHTML = participants.map(uid => `
+            <div class="participant-item">
+                <div class="participant-avatar">${String(uid).slice(-2)}</div>
+                <div class="participant-info">
+                    <div class="participant-name">User ${uid}</div>
+                    <div class="participant-meta">ID: ${uid}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    document.getElementById('participants-view-modal').classList.add('active');
+}
+
+// Results
+function showResults() {
+    const winners = currentGiveaway.winners || [];
+    const content = document.getElementById('results-content');
+
+    content.innerHTML = `
+        <div style="text-align: center; margin-bottom: 24px;">
+            <div style="font-size: 64px;">🏆</div>
+            <h3 style="margin: 16px 0 8px;">Победители</h3>
+            <p style="color: var(--text-muted);">${winners.length} чел.</p>
+        </div>
+        ${winners.map((w, i) => `
+            <div style="padding: 16px; background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1)); border-radius: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px;">
+                <div style="font-size: 32px; font-weight: 800; color: var(--primary); width: 50px; text-align: center;">#${i + 1}</div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 700; font-size: 16px;">${escapeHtml(w.full_name || w.username || 'User ' + w.user_id)}</div>
+                    <div style="color: var(--text-muted); font-size: 14px;">Приз: ${escapeHtml(w.prize)}</div>
+                </div>
+                <div style="font-size: 32px;">🎁</div>
+            </div>
+        `).join('')}
+        
+        ${currentGiveaway.channel_username ? `
+        <div style="margin-top: 24px; padding: 16px; background: var(--bg); border-radius: 12px; text-align: center;">
+            <p style="margin-bottom: 12px; font-weight: 600;">Опубликовать результаты в канал?</p>
+            <button class="btn btn-info" onclick="publishResultsToChannel()" style="width: auto; padding: 12px 24px;">
+                📢 Опубликовать в ${escapeHtml(currentGiveaway.channel_username)}
+            </button>
+        </div>
+        ` : ''}
+    `;
+
+    document.getElementById('results-modal').classList.add('active');
+}
+
+function publishResultsToChannel() {
+    if (!currentGiveaway.winners || currentGiveaway.winners.length === 0) {
+        showToast('Сначала выберите победителей', 'warning');
+        return;
+    }
+    
+    const channel = prompt('Введите канал для публикации (или оставьте текущий):', currentGiveaway.channel_username || '');
+    if (!channel) return;
+    
+    doPublishResultsToChannel(channel);
+}
+
+async function doPublishResultsToChannel(channel) {
+    try {
+        const response = await fetch(`/api/admin/giveaway/${currentGiveaway.id}/publish-results`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ channel_username: channel })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast(`✅ Результаты опубликованы в ${channel}!`);
+            closeResultsModal();
+        } else {
+            showToast('❌ ' + (result.error || 'Ошибка публикации'), 'error');
+        }
+    } catch (error) {
+        showToast('Ошибка: ' + error.message, 'error');
+    }
+}
+
+function closeResultsModal() {
+    document.getElementById('results-modal').classList.remove('active');
+}
+
+async function resetGiveaway() {
+    Telegram.WebApp.showConfirm('Сбросить результаты и сделать розыгрыш активным?', async (confirmed) => {
+        if (confirmed) {
+            try {
+                await fetch(`/api/admin/giveaway/${currentGiveaway.id}/reset`, {
+                    method: 'POST',
+                    credentials: 'same-origin'
+                });
+                closeResultsModal();
+                loadGiveaways();
+                showToast('Результаты сброшены! 🔄');
+            } catch (error) {
+                showToast('Ошибка: ' + error.message, 'error');
+            }
+        }
+    });
+}
+
+// Utilities
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('gw-require-sub')?.addEventListener('change', (e) => {
+        document.getElementById('subscription-channel-group').style.display = e.target.checked ? 'block' : 'none';
+    });
+    
+    // Enter key for login
+    document.getElementById('admin-password')?.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') login();
+    });
+});
+
+// Telegram WebApp
+if (typeof Telegram !== 'undefined' && Telegram.WebApp) {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+}
+</script>
+{% endblock %}

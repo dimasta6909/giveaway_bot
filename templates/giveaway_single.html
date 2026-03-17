@@ -1,0 +1,703 @@
+{% extends "base.html" %}
+
+{% block title %}🎁 Розыгрыш{% endblock %}
+
+{% block extra_style %}
+<style>
+.mascot-container {
+    width: 100%;
+    padding: 30px 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.mascot {
+    width: 160px;
+    height: 160px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    animation: mascotBounce 1s infinite alternate;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes mascotBounce {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-20px) scale(1.05); }
+}
+
+.mascot-text {
+    color: white;
+    font-size: 14px;
+    margin-top: 16px;
+    font-weight: 600;
+    opacity: 0.95;
+}
+
+.giveaway-content {
+    padding: 20px 16px;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.giveaway-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--tg-theme-text-color);
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.giveaway-description {
+    font-size: 15px;
+    color: var(--tg-theme-hint-color);
+    line-height: 1.6;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.prizes-section {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    color: white;
+}
+
+.prizes-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.prizes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.prize-item {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.stat-card {
+    background: var(--tg-theme-bg-color);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #667eea;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--tg-theme-hint-color);
+}
+
+.timer-section {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: center;
+    color: white;
+}
+
+.timer-label {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-bottom: 8px;
+}
+
+.timer-value {
+    font-size: 28px;
+    font-weight: 800;
+    font-family: 'SF Mono', 'Consolas', monospace;
+}
+
+.action-button {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 12px;
+}
+
+.btn-participate {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-participate:active {
+    transform: scale(0.98);
+}
+
+.btn-participate:disabled {
+    background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+    cursor: not-allowed;
+}
+
+.btn-results {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.btn-leave {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--tg-theme-hint-color);
+    font-size: 14px;
+}
+
+.status-message {
+    padding: 14px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.status-participating {
+    background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
+    color: #22543d;
+}
+
+.status-winner {
+    background: linear-gradient(135deg, #fef5e7, #f6e05e);
+    color: #744210;
+}
+
+.status-completed {
+    background: linear-gradient(135deg, #fed7d7, #feb2b2);
+    color: #742a2a;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--tg-theme-hint-color);
+    background: none;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 0;
+    margin-bottom: 12px;
+}
+
+/* Анимация успеха */
+@keyframes successPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.success-animation {
+    animation: successPop 0.5s ease-in-out;
+}
+
+/* Конфетти */
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: #f00;
+    animation: fall linear forwards;
+    top: -10px;
+    z-index: 1000;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(720deg);
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Mascot Section -->
+<div class="mascot-container">
+    <div class="mascot" id="mascot">🎁</div>
+    <div class="mascot-text" id="mascot-text">Удача любит смелых!</div>
+</div>
+
+<!-- Content -->
+<div class="giveaway-content">
+    <button class="back-button" onclick="goBack()">
+        ← Назад
+    </button>
+    
+    <div id="loading" class="loader">
+        <div class="spinner"></div>
+    </div>
+    
+    <div id="content" class="hidden">
+        <h1 class="giveaway-title" id="gw-title"></h1>
+        <p class="giveaway-description" id="gw-description"></p>
+        
+        <!-- Status Message -->
+        <div id="status-message" class="status-message hidden"></div>
+        
+        <!-- Prizes Section -->
+        <div class="prizes-section">
+            <div class="prizes-title">🏆 Призы</div>
+            <div class="prizes-list" id="prizes-list"></div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-participants">0</div>
+                <div class="stat-label">Участников</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-winners">0</div>
+                <div class="stat-label">Победителей</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-chance">0%</div>
+                <div class="stat-label">Ваш шанс</div>
+            </div>
+        </div>
+        
+        <!-- Timer -->
+        <div class="timer-section" id="timer-section">
+            <div class="timer-label">До окончания</div>
+            <div class="timer-value" id="timer-value">--:--:--</div>
+        </div>
+        
+        <!-- Action Button -->
+        <button class="action-button btn-participate" id="action-btn" onclick="handleAction()">
+            🎁 Участвовать
+        </button>
+        
+        <button class="action-button btn-leave hidden" id="leave-btn" onclick="leaveGiveaway()">
+            Отказаться от участия
+        </button>
+    </div>
+</div>
+
+<script>
+const userId = {{ user_id }};
+const username = '{{ username }}';
+const giveawayId = {{ giveaway_id }};
+
+let giveaway = null;
+let timerInterval = null;
+
+// Загрузка данных
+async function loadGiveaway() {
+    try {
+        const response = await fetch(`/api/giveaway/${giveawayId}?user_id=${userId}`);
+        giveaway = await response.json();
+        
+        if (giveaway.error) {
+            showError(giveaway.error);
+            return;
+        }
+        
+        renderGiveaway();
+        startTimer();
+    } catch (error) {
+        console.error('Error loading giveaway:', error);
+        showError('Ошибка загрузки данных');
+    }
+}
+
+function renderGiveaway() {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('content').classList.remove('hidden');
+    
+    // Title & Description
+    document.getElementById('gw-title').textContent = giveaway.title;
+    document.getElementById('gw-description').textContent = giveaway.description || '';
+    
+    // Prizes
+    const prizesList = document.getElementById('prizes-list');
+    prizesList.innerHTML = '';
+    const prizes = giveaway.prizes || ['Приз'];
+    prizes.forEach((prize, i) => {
+        const item = document.createElement('div');
+        item.className = 'prize-item';
+        item.innerHTML = `<span>${i + 1}.</span><span>${escapeHtml(prize)}</span>`;
+        prizesList.appendChild(item);
+    });
+    
+    // Stats
+    document.getElementById('stat-participants').textContent = giveaway.participants_count;
+    document.getElementById('stat-winners').textContent = giveaway.winners_count;
+    const chance = giveaway.participants_count > 0
+        ? Math.min(100, ((giveaway.winners_count / giveaway.participants_count) * 100).toFixed(1))
+        : 0;
+    document.getElementById('stat-chance').textContent = chance + '%';
+    
+    // Status & Button
+    updateStatus();
+}
+
+function updateStatus() {
+    const statusEl = document.getElementById('status-message');
+    const actionBtn = document.getElementById('action-btn');
+    const leaveBtn = document.getElementById('leave-btn');
+    const mascot = document.getElementById('mascot');
+    const mascotText = document.getElementById('mascot-text');
+
+    statusEl.classList.add('hidden');
+    leaveBtn.classList.add('hidden');
+    actionBtn.classList.remove('hidden');
+
+    if (giveaway.is_completed) {
+        // Завершён - кнопка ведёт сразу на результаты
+        statusEl.className = 'status-message status-completed';
+        statusEl.textContent = '🏁 Розыгрыш завершён';
+        statusEl.classList.remove('hidden');
+
+        actionBtn.className = 'action-button btn-results';
+        actionBtn.textContent = '🏆 Результаты розыгрыша';
+        actionBtn.disabled = false;
+        actionBtn.onclick = () => {
+            if (window.Telegram && Telegram.WebApp) {
+                Telegram.WebApp.openLink(`/user/results/${giveawayId}?user_id=${userId}&username=${username}`);
+            } else {
+                window.location.href = `/user/results/${giveawayId}?user_id=${userId}&username=${username}`;
+            }
+        };
+
+        mascot.textContent = '🏆';
+        mascotText.textContent = 'Победители уже определены!';
+
+    } else if (giveaway.is_winner) {
+        // Победитель
+        statusEl.className = 'status-message status-winner';
+        statusEl.textContent = '🎉 Вы победитель!';
+        statusEl.classList.remove('hidden');
+
+        actionBtn.className = 'action-button btn-results';
+        actionBtn.textContent = '🏆 Мои призы';
+        actionBtn.disabled = false;
+        actionBtn.onclick = () => {
+            if (window.Telegram && Telegram.WebApp) {
+                Telegram.WebApp.openLink(`/user/results/${giveawayId}?user_id=${userId}&username=${username}`);
+            } else {
+                window.location.href = `/user/results/${giveawayId}?user_id=${userId}&username=${username}`;
+            }
+        };
+
+        mascot.textContent = '🎉';
+        mascotText.textContent = 'Поздравляем с победой!';
+
+        createConfetti();
+
+    } else if (giveaway.is_participating) {
+        // Участвует
+        statusEl.className = 'status-message status-participating';
+        statusEl.textContent = '✅ Вы участвуете в розыгрыше';
+        statusEl.classList.remove('hidden');
+
+        actionBtn.classList.add('hidden');
+        leaveBtn.classList.remove('hidden');
+
+        mascot.textContent = '🍀';
+        mascotText.textContent = 'Удачи! Держим кулачки за вас!';
+
+    } else {
+        // Не участвует
+        actionBtn.className = 'action-button btn-participate';
+        actionBtn.textContent = giveaway.button_text || '🎁 Участвовать';
+        actionBtn.disabled = false;
+        actionBtn.onclick = handleAction;
+
+        mascot.textContent = '🎁';
+        mascotText.textContent = 'Испытай удачу прямо сейчас!';
+    }
+}
+
+function handleAction() {
+    if (giveaway.is_completed) {
+        // Уже обработано в updateStatus
+        return;
+    } else if (giveaway.is_winner) {
+        // Уже обработано в updateStatus
+        return;
+    } else {
+        participate();
+    }
+}
+
+async function participate() {
+    const btn = document.getElementById('action-btn');
+    const mascot = document.getElementById('mascot');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Регистрируем...';
+    mascot.textContent = '🎲';
+
+    try {
+        const response = await fetch(`/api/join/${giveawayId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            mascot.textContent = '✅';
+            btn.textContent = '✅ Вы участвуете!';
+
+            setTimeout(() => {
+                giveaway.is_participating = true;
+                giveaway.participants_count++;
+                updateStatus();
+            }, 1000);
+        } else if (result.require_subscription && result.subscription_channel) {
+            // Требуется подписка
+            mascot.textContent = '📢';
+            btn.disabled = false;
+            btn.textContent = `📢 Подписаться на ${result.subscription_channel}`;
+            btn.onclick = () => subscribeToChannel(result.subscription_channel);
+
+            Telegram.WebApp.showPopup({
+                title: 'Требуется подписка',
+                message: `Для участия в этом розыгрыше необходимо подписаться на канал ${result.subscription_channel}. Подпишитесь и нажмите кнопку ниже.`,
+                buttons: [
+                    {
+                        id: 'subscribe',
+                        type: 'default',
+                        text: '📢 Подписаться'
+                    },
+                    {
+                        id: 'cancel',
+                        type: 'cancel'
+                    }
+                ]
+            }, (action) => {
+                if (action === 'subscribe') {
+                    subscribeToChannel(result.subscription_channel);
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = giveaway.button_text || '🎁 Участвовать';
+                    btn.onclick = handleAction;
+                    mascot.textContent = '🎁';
+                }
+            });
+        } else {
+            btn.disabled = false;
+            btn.textContent = giveaway.button_text || '🎁 Участвовать';
+            mascot.textContent = '🎁';
+
+            Telegram.WebApp.showPopup({
+                title: 'Ошибка',
+                message: result.error || 'Не удалось зарегистрироваться',
+                buttons: [{ type: 'ok' }]
+            });
+        }
+    } catch (error) {
+        console.error('Error participating:', error);
+        btn.disabled = false;
+        btn.textContent = '🎁 Участвовать';
+        mascot.textContent = '🎁';
+
+        Telegram.WebApp.showPopup({
+            title: 'Ошибка',
+            message: 'Произошла ошибка. Попробуйте позже.',
+            buttons: [{ type: 'ok' }]
+        });
+    }
+}
+
+function subscribeToChannel(channel) {
+    // Форматируем ссылку на канал
+    let channelLink = channel;
+    if (!channel.startsWith('https://t.me/')) {
+        channelLink = channel.replace('@', 'https://t.me/');
+    }
+
+    // Открываем канал
+    window.open(channelLink, '_blank');
+
+    // Меняем кнопку на "Проверить подписку"
+    const btn = document.getElementById('action-btn');
+    btn.textContent = '✅ Я подписался, проверить';
+    btn.disabled = false;
+    btn.onclick = checkSubscription;
+}
+
+async function checkSubscription() {
+    const btn = document.getElementById('action-btn');
+    const mascot = document.getElementById('mascot');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Проверяем...';
+
+    // Небольшая задержка для обновления кэша Telegram
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    // Пробуем участвовать снова
+    try {
+        const response = await fetch(`/api/join/${giveawayId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            mascot.textContent = '✅';
+            btn.textContent = '✅ Вы участвуете!';
+            setTimeout(() => {
+                giveaway.is_participating = true;
+                giveaway.participants_count++;
+                updateStatus();
+            }, 1000);
+        } else {
+            btn.disabled = false;
+            btn.textContent = '📢 Я подписался, проверить';
+            btn.onclick = checkSubscription;
+
+            Telegram.WebApp.showAlert('❌ Подписка не обнаружена. Убедитесь, что вы подписались на канал.');
+        }
+    } catch (error) {
+        btn.disabled = false;
+        btn.textContent = '📢 Я подписался, проверить';
+        btn.onclick = checkSubscription;
+    }
+}
+
+async function leaveGiveaway() {
+    Telegram.WebApp.showConfirm('Вы уверены, что хотите отказаться от участия?', async (confirmed) => {
+        if (!confirmed) return;
+        
+        try {
+            const response = await fetch(`/api/leave/${giveawayId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                giveaway.is_participating = false;
+                giveaway.participants_count--;
+                updateStatus();
+                
+                Telegram.WebApp.showAlert('✅ Участие отменено');
+            }
+        } catch (error) {
+            console.error('Error leaving:', error);
+        }
+    });
+}
+
+function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    if (!giveaway.ends_at || giveaway.is_completed) {
+        document.getElementById('timer-section').style.display = 'none';
+        return;
+    }
+    
+    updateTimerDisplay();
+    timerInterval = setInterval(updateTimerDisplay, 1000);
+}
+
+function updateTimerDisplay() {
+    const end = new Date(giveaway.ends_at);
+    const now = new Date();
+    const diff = end - now;
+    
+    if (diff <= 0) {
+        document.getElementById('timer-value').textContent = 'Завершено';
+        clearInterval(timerInterval);
+        return;
+    }
+    
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    
+    const parts = [];
+    if (days > 0) parts.push(`${days}д`);
+    if (hours > 0) parts.push(`${hours}ч`);
+    if (minutes > 0) parts.push(`${minutes}м`);
+    parts.push(`${seconds}с`);
+    
+    document.getElementById('timer-value').textContent = parts.join(' ');
+}
+
+function goBack() {
+    window.location.href = `/user?user_id=${userId}&username=${username}`;
+}
+
+function showError(message) {
+    document.getElementById('loading').innerHTML = `
+        <div class="empty-state">
+            <div class="empty-state-icon">❌</div>
+            <h3>Ошибка</h3>
+            <p>${escapeHtml(message)}</p>
+        </div>
+    `;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function createConfetti() {
+    const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f', '#ffa500', '#800080'];
+    
+    for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => confetti.remove(), 4000);
+        }, i * 50);
+    }
+}
+
+// Init
+loadGiveaway();
+</script>
+{% endblock %}

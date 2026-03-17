@@ -1,0 +1,615 @@
+{% extends "base.html" %}
+
+{% block title %}⚙️ Управление сервером{% endblock %}
+
+{% block extra_style %}
+<style>
+.server-header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: white;
+    padding: 24px 16px;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 20px;
+}
+
+.server-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    padding: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.server-card {
+    background: var(--tg-theme-bg-color);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.server-card-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: auto;
+}
+
+.status-online {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    color: white;
+}
+
+.status-offline {
+    background: linear-gradient(135deg, #eb3349, #f45c43);
+    color: white;
+}
+
+.status-pending {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: white;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.form-hint {
+    font-size: 12px;
+    color: var(--tg-theme-hint-color);
+    margin-top: 4px;
+}
+
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    color: white;
+}
+
+.btn-secondary {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--tg-theme-text-color);
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.btn-group {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.log-container {
+    background: #1a1a2e;
+    color: #00ff00;
+    padding: 16px;
+    border-radius: 12px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    line-height: 1.6;
+}
+
+.log-entry {
+    margin-bottom: 4px;
+}
+
+.log-time {
+    color: #888;
+    margin-right: 8px;
+}
+
+.log-info { color: #00ff00; }
+.log-warning { color: #ffcc00; }
+.log-error { color: #ff4444; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stat-box {
+    background: rgba(102, 126, 234, 0.1);
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #667eea;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--tg-theme-hint-color);
+    margin-top: 4px;
+}
+
+.toggle-switch {
+    position: relative;
+    width: 60px;
+    height: 32px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.toggle-switch.active {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+}
+
+.toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+
+.toggle-switch.active::after {
+    transform: translateX(28px);
+}
+
+.ssl-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.ssl-icon {
+    font-size: 32px;
+}
+
+.hidden {
+    display: none !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="server-header">
+    <h1 style="font-size: 24px; font-weight: 800;">⚙️ Управление сервером</h1>
+    <p style="opacity: 0.9; margin-top: 4px;">Настройка бота, домена и мониторинг</p>
+</div>
+
+<div class="server-grid">
+    <!-- Статус сервера -->
+    <div class="server-card">
+        <div class="server-card-title">
+            🖥️ Статус сервера
+            <span class="status-badge status-online" id="server-status">Онлайн</span>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="stat-users">0</div>
+                <div class="stat-label">Пользователей</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-giveaways">0</div>
+                <div class="stat-label">Розыгрышей</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-participants">0</div>
+                <div class="stat-label">Участников</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-winners">0</div>
+                <div class="stat-label">Победителей</div>
+            </div>
+        </div>
+        
+        <div style="font-size: 13px; color: var(--tg-theme-hint-color);">
+            <div style="margin-bottom: 8px;">🌐 Домен: <b id="domain-display">-</b></div>
+            <div>📅 Uptime: <b id="uptime-display">-</b></div>
+        </div>
+    </div>
+
+    <!-- Настройка бота -->
+    <div class="server-card">
+        <div class="server-card-title">
+            🤖 Telegram бот
+            <span class="status-badge status-offline" id="bot-status">Остановлен</span>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Bot Token</label>
+            <input type="text" id="bot-token" class="form-input" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz">
+            <div class="form-hint">Получите токен в @BotFather</div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Admin IDs</label>
+            <input type="text" id="admin-ids" class="form-input" placeholder="123456789,987654321">
+            <div class="form-hint">ID администраторов через запятую</div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Пароль администратора</label>
+            <input type="password" id="admin-password" class="form-input" placeholder="••••••••">
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn btn-success btn-full" id="bot-start-btn" onclick="toggleBot(true)">
+                ▶️ Запустить бота
+            </button>
+            <button class="btn btn-danger btn-full hidden" id="bot-stop-btn" onclick="toggleBot(false)">
+                ⏹️ Остановить бота
+            </button>
+        </div>
+        
+        <button class="btn btn-secondary btn-full" style="margin-top: 8px;" onclick="saveBotSettings()">
+            💾 Сохранить настройки
+        </button>
+    </div>
+
+    <!-- Настройка домена -->
+    <div class="server-card">
+        <div class="server-card-title">
+            🌐 Домен и SSL
+        </div>
+        
+        <div class="ssl-status">
+            <span class="ssl-icon" id="ssl-icon">🔒</span>
+            <div>
+                <div style="font-weight: 600;">SSL сертификат</div>
+                <div style="font-size: 12px; opacity: 0.8;" id="ssl-status-text">Не установлен</div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Домен</label>
+            <input type="text" id="domain-input" class="form-input" placeholder="example.com">
+            <div class="form-hint">Домен для доступа к Mini App</div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Email для SSL</label>
+            <input type="email" id="ssl-email" class="form-input" placeholder="admin@example.com">
+            <div class="form-hint">Для получения Let's Encrypt сертификата</div>
+        </div>
+        
+        <button class="btn btn-primary btn-full" onclick="setupSSL()">
+            🔐 Получить SSL сертификат
+        </button>
+        
+        <button class="btn btn-secondary btn-full" style="margin-top: 8px;" onclick="saveDomainSettings()">
+            💾 Сохранить домен
+        </button>
+    </div>
+
+    <!-- Логи -->
+    <div class="server-card" style="grid-column: 1 / -1;">
+        <div class="server-card-title">
+            📋 Логи сервера
+            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px; margin-left: auto;" onclick="clearLogs()">
+                Очистить
+            </button>
+        </div>
+        
+        <div class="log-container" id="log-container">
+            <div class="log-entry">
+                <span class="log-time">[--:--:--]</span>
+                <span class="log-info">Ожидание событий...</span>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn btn-secondary" onclick="loadLogs('app')">📱 App</button>
+            <button class="btn btn-secondary" onclick="loadLogs('bot')">🤖 Бот</button>
+            <button class="btn btn-secondary" onclick="loadLogs('nginx')">🌐 Nginx</button>
+            <button class="btn btn-secondary" onclick="loadLogs('all')">Все</button>
+            <button class="btn btn-secondary" onclick="autoRefreshLogs()" id="auto-refresh-btn">
+                🔁 Авто: Выкл
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let autoRefreshInterval = null;
+let isAutoRefresh = false;
+
+// Загрузка настроек
+async function loadSettings() {
+    try {
+        const response = await fetch('/api/server/settings');
+        const settings = await response.json();
+        
+        document.getElementById('bot-token').value = settings.bot_token || '';
+        document.getElementById('admin-ids').value = settings.admin_ids || '';
+        document.getElementById('domain-input').value = settings.domain || '';
+        document.getElementById('ssl-email').value = settings.ssl_email || '';
+        document.getElementById('admin-password').value = settings.admin_password || '';
+        
+        document.getElementById('domain-display').textContent = settings.domain || 'Не настроен';
+        
+        // Статус бота
+        updateBotStatus(settings.bot_running);
+        
+        // SSL статус
+        if (settings.ssl_enabled) {
+            document.getElementById('ssl-icon').textContent = '🔐';
+            document.getElementById('ssl-status-text').textContent = 'Активен';
+            document.querySelector('.ssl-status').style.background = 'rgba(17, 153, 142, 0.2)';
+        }
+        
+        // Статистика
+        document.getElementById('stat-users').textContent = settings.stats?.users || 0;
+        document.getElementById('stat-giveaways').textContent = settings.stats?.giveaways || 0;
+        document.getElementById('stat-participants').textContent = settings.stats?.participants || 0;
+        document.getElementById('stat-winners').textContent = settings.stats?.winners || 0;
+        
+    } catch (error) {
+        console.error('Error loading settings:', error);
+    }
+}
+
+// Статус бота
+function updateBotStatus(isRunning) {
+    const statusBadge = document.getElementById('bot-status');
+    const startBtn = document.getElementById('bot-start-btn');
+    const stopBtn = document.getElementById('bot-stop-btn');
+    
+    if (isRunning) {
+        statusBadge.textContent = 'Запущен';
+        statusBadge.className = 'status-badge status-online';
+        startBtn.classList.add('hidden');
+        stopBtn.classList.remove('hidden');
+    } else {
+        statusBadge.textContent = 'Остановлен';
+        statusBadge.className = 'status-badge status-offline';
+        startBtn.classList.remove('hidden');
+        stopBtn.classList.add('hidden');
+    }
+}
+
+// Управление ботом
+async function toggleBot(start) {
+    try {
+        const response = await fetch('/api/server/bot/control', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: start ? 'start' : 'stop' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            updateBotStatus(start);
+            addLog('info', start ? 'Бот запущен' : 'Бот остановлен');
+            loadSettings();
+        } else {
+            Telegram.WebApp.showAlert('❌ ' + (result.error || 'Ошибка'));
+        }
+    } catch (error) {
+        Telegram.WebApp.showAlert('❌ Ошибка соединения');
+    }
+}
+
+// Сохранение настроек бота
+async function saveBotSettings() {
+    const data = {
+        bot_token: document.getElementById('bot-token').value,
+        admin_ids: document.getElementById('admin-ids').value,
+        admin_password: document.getElementById('admin-password').value
+    };
+    
+    try {
+        const response = await fetch('/api/server/settings/bot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            Telegram.WebApp.showAlert('✅ Настройки бота сохранены!');
+            addLog('info', 'Настройки бота сохранены');
+        } else {
+            Telegram.WebApp.showAlert('❌ ' + (result.error || 'Ошибка'));
+        }
+    } catch (error) {
+        Telegram.WebApp.showAlert('❌ Ошибка соединения');
+    }
+}
+
+// Сохранение домена
+async function saveDomainSettings() {
+    const data = {
+        domain: document.getElementById('domain-input').value,
+        ssl_email: document.getElementById('ssl-email').value
+    };
+    
+    try {
+        const response = await fetch('/api/server/settings/domain', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            Telegram.WebApp.showAlert('✅ Настройки домена сохранены!');
+            document.getElementById('domain-display').textContent = data.domain || 'Не настроен';
+            addLog('info', 'Настройки домена сохранены: ' + data.domain);
+        } else {
+            Telegram.WebApp.showAlert('❌ ' + (result.error || 'Ошибка'));
+        }
+    } catch (error) {
+        Telegram.WebApp.showAlert('❌ Ошибка соединения');
+    }
+}
+
+// Настройка SSL
+async function setupSSL() {
+    const email = document.getElementById('ssl-email').value;
+    const domain = document.getElementById('domain-input').value;
+    
+    if (!email || !domain) {
+        Telegram.WebApp.showAlert('⚠️ Заполните домен и email');
+        return;
+    }
+    
+    Telegram.WebApp.showConfirm('Получить SSL сертификат для ' + domain + '?', async (confirmed) => {
+        if (!confirmed) return;
+        
+        try {
+            const response = await fetch('/api/server/ssl/setup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, domain })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                Telegram.WebApp.showAlert('✅ SSL сертификат установлен!');
+                addLog('info', 'SSL сертификат установлен');
+                loadSettings();
+            } else {
+                Telegram.WebApp.showAlert('❌ ' + (result.error || 'Ошибка установки SSL'));
+            }
+        } catch (error) {
+            Telegram.WebApp.showAlert('❌ Ошибка соединения');
+        }
+    });
+}
+
+// Логи
+async function loadLogs(type = 'all') {
+    try {
+        const response = await fetch(`/api/server/logs?type=${type}`);
+        const logs = await response.json();
+        
+        const container = document.getElementById('log-container');
+        container.innerHTML = '';
+        
+        logs.forEach(log => {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `
+                <span class="log-time">[${log.time}]</span>
+                <span class="log-${log.level}">${log.message}</span>
+            `;
+            container.appendChild(entry);
+        });
+        
+        container.scrollTop = container.scrollHeight;
+    } catch (error) {
+        console.error('Error loading logs:', error);
+    }
+}
+
+function addLog(level, message) {
+    const container = document.getElementById('log-container');
+    const time = new Date().toLocaleTimeString();
+    
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `
+        <span class="log-time">[${time}]</span>
+        <span class="log-${level}">${message}</span>
+    `;
+    container.appendChild(entry);
+    container.scrollTop = container.scrollHeight;
+}
+
+function clearLogs() {
+    document.getElementById('log-container').innerHTML = `
+        <div class="log-entry">
+            <span class="log-time">[--:--:--]</span>
+            <span class="log-info">Логи очищены</span>
+        </div>
+    `;
+}
+
+function autoRefreshLogs() {
+    const btn = document.getElementById('auto-refresh-btn');
+    
+    if (isAutoRefresh) {
+        clearInterval(autoRefreshInterval);
+        isAutoRefresh = false;
+        btn.textContent = '🔁 Авто: Выкл';
+        btn.className = 'btn btn-secondary';
+    } else {
+        isAutoRefresh = true;
+        btn.textContent = '🔁 Авто: Вкл';
+        btn.className = 'btn btn-success';
+        loadLogs('all');
+        autoRefreshInterval = setInterval(() => loadLogs('all'), 3000);
+    }
+}
+
+// Инициализация
+loadSettings();
+loadLogs('all');
+</script>
+{% endblock %}

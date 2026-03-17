@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+.eggs/
+*.egg-info/
+
+# ENV (никогда не коммитьте .env с реальными данными!)
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.db-journal
+data/
+giveaway.db
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker
+*.tar
+
+# Backups
+backups/
+
+# SSL
+nginx/ssl/
+*.key
+*.crt
+*.pem
+
+# $null (Windows PowerShell artifact)
+$null

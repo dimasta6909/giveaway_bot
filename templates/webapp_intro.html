@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}🎪 Система Розыгрышей{% endblock %}
+
+{% block content %}
+<div style="
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+">
+    <div style="
+        text-align: center;
+        max-width: 400px;
+        width: 100%;
+    ">
+        <!-- Mascot Animation -->
+        <div style="
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            animation: pulse 2s infinite;
+            backdrop-filter: blur(10px);
+        ">
+            🎁
+        </div>
+        
+        <h1 style="
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        ">Система Розыгрышей</h1>
+        
+        <p style="
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        ">Участвуй в розыгрышах, приглашай друзей и выигрывай крутые призы!</p>
+        
+        <div id="telegram-info" style="
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        ">
+            <p style="color: white; font-weight: 600; margin-bottom: 8px;">
+                📱 Откройте через Telegram
+            </p>
+            <p style="color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+                Перейдите по ссылке из поста или откройте бота
+            </p>
+        </div>
+        
+        <div id="loader" class="loader" style="display: none;">
+            <div class="spinner" style="
+                border-color: rgba(255,255,255,0.3);
+                border-top-color: white;
+            "></div>
+        </div>
+        
+        <button id="open-btn" onclick="openInTelegram()" style="
+            width: 100%;
+            padding: 18px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        ">
+            🤖 Открыть в Telegram
+        </button>
+    </div>
+</div>
+
+<style>
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+#open-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+#open-btn:active {
+    transform: translateY(-1px);
+}
+</style>
+
+<script>
+// Функция для получения данных пользователя и перенаправления
+function processWebAppData() {
+    if (typeof Telegram === 'undefined' || !Telegram.WebApp) {
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('open-btn').style.display = 'block';
+        return;
+    }
+
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+    Telegram.WebApp.MainButton.hide();
+
+    // Пробуем получить данные из initDataUnsafe
+    const initData = Telegram.WebApp.initDataUnsafe;
+    const user = initData?.user;
+
+    console.log('Telegram WebApp:', !!Telegram.WebApp);
+    console.log('initData:', initData);
+    console.log('User:', user);
+
+    if (user) {
+        document.getElementById('loader').style.display = 'flex';
+        document.getElementById('open-btn').style.display = 'none';
+
+        const params = new URLSearchParams({
+            user_id: user.id,
+            username: user.username || '',
+            full_name: [user.first_name, user.last_name].filter(Boolean).join(' ') || user.first_name || ''
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const ref = urlParams.get('ref');
+        if (ref) params.append('ref', ref);
+
+        // Проверяем startapp параметр
+        const startapp = urlParams.get('tgWebAppStartParam');
+        if (startapp) {
+            // Если startapp начинается с 'result' - открываем страницу результатов
+            if (startapp.startsWith('result')) {
+                const giveawayId = startapp.replace('result', '');
+                window.location.href = `/user/results/${giveawayId}?user_id=${user.id}&username=${user.username}`;
+                return;
+            }
+            // Если startapp начинается с 'giveaway' - открываем розыгрыш
+            if (startapp.startsWith('giveaway')) {
+                const giveawayId = startapp.replace('giveaway', '');
+                window.location.href = `/user/giveaway/${giveawayId}?user_id=${user.id}&username=${user.username}`;
+                return;
+            }
+        }
+
+        // По умолчанию - главная страница
+        window.location.href = '/user?' + params.toString();
+    } else {
+        // Если нет данных пользователя - показываем кнопку
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('open-btn').style.display = 'block';
+        document.getElementById('telegram-info').style.display = 'block';
+    }
+}
+
+// Запускаем после загрузки страницы
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', processWebAppData);
+} else {
+    processWebAppData();
+}
+
+function openInTelegram() {
+    window.open('https://t.me/PickMePlease_bot/app', '_blank');
+}
+</script>
+{% endblock %}

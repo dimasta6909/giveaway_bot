@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}🎯 Мои Розыгрыши{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>🎯 Мои Розыгрыши</h1>
+    <p id="user-greeting">Участвуй и выигрывай!</p>
+</div>
+
+<div class="container">
+    <!-- Вкладки для участника -->
+    <div id="participant-tabs" class="tabs">
+        <button class="tab active" data-filter="active">Активные</button>
+        <button class="tab" data-filter="completed">Завершённые</button>
+    </div>
+
+    <!-- Вкладки для создателя -->
+    <div id="creator-tabs" class="tabs hidden">
+        <button class="tab active" data-filter="active">Активные</button>
+        <button class="tab" data-filter="completed">Завершённые</button>
+    </div>
+
+    <!-- Список розыгрышей -->
+    <div id="giveaways-list">
+        <div class="loader">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <!-- Пустое состояние для участника -->
+    <div id="empty-state-participant" class="empty-state hidden">
+        <div class="empty-state-icon">📭</div>
+        <h3>Нет розыгрышей</h3>
+        <p style="margin-top: 8px; font-size: 14px;">Вы пока не участвуете ни в одном розыгрыше</p>
+    </div>
+
+    <!-- Пустое состояние для создателя -->
+    <div id="empty-state-creator" class="empty-state hidden">
+        <div class="empty-state-icon">📝</div>
+        <h3>Нет созданных розыгрышей</h3>
+        <p style="margin-top: 8px; font-size: 14px;">Вы ещё не создали ни одного розыгрыша</p>
+        <button onclick="showCreateGiveawayStub()" style="
+            margin-top: 16px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        ">➕ Создать розыгрыш</button>
+    </div>
+
+    <!-- Переключатель роли -->
+    <div style="
+        margin-top: 20px;
+        padding: 16px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 12px;
+        text-align: center;
+    ">
+        <p style="font-size: 14px; margin-bottom: 12px; color: var(--tg-theme-hint-color);">
+            🔄 Текущая роль: <strong id="current-role">Участник</strong>
+        </p>
+        <button onclick="toggleRole()" style="
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        ">Переключить роль</button>
+    </div>
+</div>
+
+<!-- Нижняя навигация -->
+<div style="
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--tg-theme-bg-color);
+    border-top: 1px solid rgba(0,0,0,0.1);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-around;
+    z-index: 100;
+">
+    <button onclick="location.href='/user?user_id={{ user_id }}&username={{ username }}'" style="
+        background: none;
+        border: none;
+        color: var(--tg-theme-link-color);
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+    ">
+        <span style="font-size: 24px;">🏠</span>
+        Главная
+    </button>
+    <button onclick="showStats()" style="
+        background: none;
+        border: none;
+        color: var(--tg-theme-hint-color);
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+    ">
+        <span style="font-size: 24px;">📊</span>
+        Статистика
+    </button>
+</div>
+
+<style>
+.giveaway-card {
+    background: var(--tg-theme-bg-color);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.giveaway-card:active {
+    transform: scale(0.98);
+}
+
+.giveaway-card-image {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+}
+
+.giveaway-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--tg-theme-text-color);
+}
+
+.giveaway-card-description {
+    font-size: 14px;
+    color: var(--tg-theme-hint-color);
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.giveaway-card-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+}
+
+.giveaway-stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--tg-theme-hint-color);
+}
+
+.giveaway-stat-icon {
+    font-size: 16px;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.active {
+    background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
+    color: #22543d;
+}
+
+.status-badge.completed {
+    background: linear-gradient(135deg, #fed7d7, #feb2b2);
+    color: #742a2a;
+}
+
+.timer-badge {
+    background: linear-gradient(135deg, #fc8181, #f56565);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 8px;
+}
+</style>
+
+<script>
+const userId = {{ user_id }};
+const username = '{{ username }}';
+let currentFilter = 'active';
+let currentRole = 'participant'; // По умолчанию роль «Участник»
+
+// Инициализация вкладок для участника
+document.querySelectorAll('#participant-tabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('#participant-tabs .tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        loadGiveaways();
+    });
+});
+
+// Инициализация вкладок для создателя
+document.querySelectorAll('#creator-tabs .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('#creator-tabs .tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        loadGiveaways();
+    });
+});
+
+// Переключение роли
+function toggleRole() {
+    currentRole = currentRole === 'participant' ? 'creator' : 'participant';
+    
+    // Обновляем отображение вкладок
+    if (currentRole === 'participant') {
+        document.getElementById('participant-tabs').classList.remove('hidden');
+        document.getElementById('creator-tabs').classList.add('hidden');
+        document.getElementById('empty-state-participant').classList.remove('hidden');
+        document.getElementById('empty-state-creator').classList.add('hidden');
+        document.getElementById('current-role').textContent = 'Участник';
+    } else {
+        document.getElementById('participant-tabs').classList.add('hidden');
+        document.getElementById('creator-tabs').classList.remove('hidden');
+        document.getElementById('empty-state-participant').classList.add('hidden');
+        document.getElementById('empty-state-creator').classList.remove('hidden');
+        document.getElementById('current-role').textContent = 'Создатель';
+    }
+    
+    loadGiveaways();
+}
+
+// Заглушка для создания розыгрыша
+function showCreateGiveawayStub() {
+    Telegram.WebApp.showPopup({
+        title: '➕ Создание розыгрыша',
+        message: 'Извините, на данный момент функция недоступна.',
+        buttons: [{type: 'ok'}]
+    });
+}
+
+// Загрузка розыгрышей
+async function loadGiveaways() {
+    const listEl = document.getElementById('giveaways-list');
+    const emptyParticipantEl = document.getElementById('empty-state-participant');
+    const emptyCreatorEl = document.getElementById('empty-state-creator');
+
+    listEl.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+    emptyParticipantEl.classList.add('hidden');
+    emptyCreatorEl.classList.add('hidden');
+
+    try {
+        const filterParam = currentFilter === 'active' ? 'active' : 'completed';
+        const response = await fetch(`/api/user/${userId}/giveaways?filter=${filterParam}&role=${currentRole}`);
+        const giveaways = await response.json();
+
+        if (giveaways.length === 0) {
+            listEl.innerHTML = '';
+            if (currentRole === 'participant') {
+                emptyParticipantEl.classList.remove('hidden');
+            } else {
+                emptyCreatorEl.classList.remove('hidden');
+            }
+            return;
+        }
+
+        listEl.innerHTML = '';
+        giveaways.forEach(gw => {
+            const card = createGiveawayCard(gw);
+            listEl.appendChild(card);
+        });
+    } catch (error) {
+        console.error('Error loading giveaways:', error);
+        listEl.innerHTML = '<div class="empty-state"><p>Ошибка загрузки</p></div>';
+    }
+}
+
+function createGiveawayCard(giveaway) {
+    const card = document.createElement('div');
+    card.className = 'giveaway-card';
+    card.onclick = () => {
+        if (giveaway.is_completed) {
+            if (window.Telegram && Telegram.WebApp) {
+                Telegram.WebApp.openLink(`/user/results/${giveaway.id}?user_id=${userId}&username=${username}`);
+            } else {
+                window.location.href = `/user/results/${giveaway.id}?user_id=${userId}&username=${username}`;
+            }
+        } else {
+            if (window.Telegram && Telegram.WebApp) {
+                Telegram.WebApp.openLink(`/user/giveaway/${giveaway.id}?user_id=${userId}&username=${username}`);
+            } else {
+                window.location.href = `/user/giveaway/${giveaway.id}?user_id=${userId}&username=${username}`;
+            }
+        }
+    };
+    
+    const timeLeft = formatTimeLeft(giveaway.ends_at);
+    
+    card.innerHTML = `
+        <div class="giveaway-card-image">🎁</div>
+        <div class="giveaway-card-title">${escapeHtml(giveaway.title)}</div>
+        <div class="giveaway-card-description">${escapeHtml(giveaway.description || 'Описание отсутствует')}</div>
+        ${!giveaway.is_completed ? `<div class="timer-badge">⏳ ${timeLeft}</div>` : ''}
+        <div class="giveaway-card-stats">
+            <div class="giveaway-stat">
+                <span class="giveaway-stat-icon">👥</span>
+                <span>${giveaway.participants_count} участников</span>
+            </div>
+            <div class="giveaway-stat">
+                <span class="giveaway-stat-icon">🏆</span>
+                <span>${giveaway.winners_count} победителей</span>
+            </div>
+            <span class="status-badge ${giveaway.is_completed ? 'completed' : 'active'}">
+                ${giveaway.is_completed ? 'Завершён' : 'Активен'}
+            </span>
+        </div>
+    `;
+    
+    return card;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function showStats() {
+    Telegram.WebApp.showPopup({
+        title: '📊 Ваша статистика',
+        message: '🏆 Участий: 0\n🥇 Побед: 0\n📈 Процент побед: 0%\n\nСтатистика обновляется после завершения розыгрышей.',
+        buttons: [{type: 'ok'}]
+    });
+}
+
+// Загрузка при старте
+loadGiveaways();
+</script>
+{% endblock %}

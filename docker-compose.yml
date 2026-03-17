@@ -1,0 +1,74 @@
+services:
+  app:
+    build: .
+    container_name: giveaway_app
+    command: python -c "from app import app; app.run(host='0.0.0.0', port=80, threaded=True, use_reloader=False)"
+    expose:
+      - "80"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    env_file:
+      - .env
+    environment:
+      - DOMAIN
+      - SECRET_KEY
+      - ADMIN_USERNAME
+      - ADMIN_PASSWORD
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - giveaway_network
+
+  bot:
+    build: .
+    container_name: giveaway_bot
+    command: python bot.py
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    environment:
+      - DOMAIN
+      - BASE_URL
+    depends_on:
+      - app
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - giveaway_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: giveaway_nginx
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - app
+      - bot
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - giveaway_network
+
+networks:
+  giveaway_network:
+    driver: bridge

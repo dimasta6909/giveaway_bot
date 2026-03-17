@@ -1,0 +1,16 @@
+# Flask web framework
+flask==3.0.0
+
+# Telegram Bot API
+aiogram==3.4.1
+aiohttp==3.9.1
+
+# HTTP requests
+requests==2.31.0
+
+# Utilities (standard library, listed for clarity)
+# sqlite3
+# json
+# logging
+# datetime
+# pathlib

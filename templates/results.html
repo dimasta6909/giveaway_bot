@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}🏆 Результаты{% endblock %}
+
+{% block extra_style %}
+<style>
+.results-header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 30px 16px;
+    text-align: center;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 20px;
+}
+
+.results-icon {
+    font-size: 64px;
+    margin-bottom: 12px;
+    animation: trophyShine 2s infinite;
+}
+
+@keyframes trophyShine {
+    0%, 100% { filter: brightness(1); transform: scale(1); }
+    50% { filter: brightness(1.2); transform: scale(1.05); }
+}
+
+.results-title {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.results-subtitle {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.winners-section {
+    padding: 0 16px;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.winners-count {
+    text-align: center;
+    padding: 16px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.winners-count-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #667eea;
+}
+
+.winners-count-label {
+    font-size: 14px;
+    color: var(--tg-theme-hint-color);
+}
+
+.winner-card {
+    background: var(--tg-theme-bg-color);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.winner-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.winner-card.first::before {
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+}
+
+.winner-card.second::before {
+    background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+}
+
+.winner-card.third::before {
+    background: linear-gradient(135deg, #cd7f32 0%, #e09856 100%);
+}
+
+.winner-rank {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.winner-rank.gold {
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+    color: #7c5d00;
+}
+
+.winner-rank.silver {
+    background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+    color: #4a4a4a;
+}
+
+.winner-rank.bronze {
+    background: linear-gradient(135deg, #cd7f32 0%, #e09856 100%);
+    color: #5c3a00;
+}
+
+.winner-rank.default {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.winner-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.winner-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--tg-theme-text-color);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.winner-prize {
+    font-size: 14px;
+    color: var(--tg-theme-hint-color);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.winner-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.no-winners {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--tg-theme-hint-color);
+}
+
+.no-winners-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+}
+
+.back-btn {
+    display: block;
+    width: calc(100% - 32px);
+    max-width: 448px;
+    margin: 20px auto;
+    padding: 16px;
+    background: var(--tg-theme-bg-color);
+    border: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--tg-theme-text-color);
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+}
+
+.back-btn:active {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+/* Confetti */
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    animation: fall linear forwards;
+    top: -10px;
+    z-index: 1000;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(720deg);
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-header">
+    <div class="results-icon">🏆</div>
+    <h1 class="results-title">Результаты</h1>
+    <p class="results-subtitle" id="giveaway-title">Розыгрыш завершён</p>
+</div>
+
+<div class="winners-section">
+    <div id="loading" class="loader">
+        <div class="spinner"></div>
+    </div>
+    
+    <div id="content" class="hidden">
+        <div class="winners-count">
+            <div class="winners-count-value" id="winners-total">0</div>
+            <div class="winners-count-label">победителей</div>
+        </div>
+        
+        <div id="winners-list"></div>
+        
+        <div id="no-winners" class="no-winners hidden">
+            <div class="no-winners-icon">📭</div>
+            <h3>Победители ещё не определены</h3>
+            <p style="margin-top: 8px; font-size: 14px;">Организатор ещё не выбрал победителей</p>
+        </div>
+    </div>
+</div>
+
+<a href="/user?user_id={{ user_id }}&username={{ username }}" class="back-btn">
+    ← Назад к розыгрышам
+</a>
+
+<script>
+const userId = {{ user_id }};
+const username = '{{ username }}';
+const giveawayId = {{ giveaway_id }};
+
+async function loadResults() {
+    try {
+        const response = await fetch(`/api/giveaway/${giveawayId}/results`);
+        const data = await response.json();
+        
+        if (data.error) {
+            showError(data.error);
+            return;
+        }
+        
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('content').classList.remove('hidden');
+        
+        document.getElementById('giveaway-title').textContent = data.giveaway.title;
+        document.getElementById('winners-total').textContent = data.winners.length;
+        
+        const winnersList = document.getElementById('winners-list');
+        
+        if (data.winners.length === 0) {
+            document.getElementById('no-winners').classList.remove('hidden');
+            return;
+        }
+        
+        data.winners.forEach((winner, index) => {
+            const card = createWinnerCard(winner, index);
+            winnersList.appendChild(card);
+        });
+        
+        // Confetti для первых 3 мест
+        if (data.winners.length >= 1) createConfetti();
+        
+    } catch (error) {
+        console.error('Error loading results:', error);
+        showError('Ошибка загрузки результатов');
+    }
+}
+
+function createWinnerCard(winner, index) {
+    const card = document.createElement('div');
+    card.className = 'winner-card';
+
+    if (index === 0) card.classList.add('first');
+    else if (index === 1) card.classList.add('second');
+    else if (index === 2) card.classList.add('third');
+
+    const rankClass = index < 3 ? ['gold', 'silver', 'bronze'][index] : 'default';
+    const rankEmoji = index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`;
+
+    // Проверяем username
+    let username = winner.username;
+    const hasUsername = username && String(username).trim() !== '' && String(username) !== 'None';
+    const displayName = hasUsername ? `@${username}` : (winner.full_name || 'Аноним');
+    const avatar = displayName.charAt(0).toUpperCase();
+    const telegramLink = hasUsername ? `https://t.me/${username}` : '';
+
+    console.log('Winner data:', winner);
+    console.log(`Username: "${username}", hasUsername: ${hasUsername}`);
+
+    card.innerHTML = `
+        <div class="winner-rank ${rankClass}">${rankEmoji}</div>
+        <div class="winner-info">
+            <div class="winner-name">
+                ${hasUsername ? `<a href="${telegramLink}" target="_blank" style="color: var(--tg-theme-link-color); text-decoration: underline; cursor: pointer;">${escapeHtml(displayName)}</a>` : escapeHtml(displayName)}
+            </div>
+            <div class="winner-prize">🎁 ${escapeHtml(winner.prize || 'Приз')}</div>
+        </div>
+        <div class="winner-avatar">${avatar}</div>
+    `;
+
+    return card;
+}
+
+function showError(message) {
+    document.getElementById('loading').innerHTML = `
+        <div class="no-winners">
+            <div class="no-winners-icon">❌</div>
+            <h3>Ошибка</h3>
+            <p>${escapeHtml(message)}</p>
+        </div>
+    `;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function createConfetti() {
+    const colors = ['#ffd700', '#c0c0c0', '#cd7f32', '#f00', '#0f0', '#00f', '#ff0', '#0ff'];
+    
+    for (let i = 0; i < 80; i++) {
+        setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => confetti.remove(), 5000);
+        }, i * 30);
+    }
+}
+
+loadResults();
+</script>
+{% endblock %}
